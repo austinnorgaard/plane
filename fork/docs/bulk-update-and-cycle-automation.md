@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 
-# Bulk update of work items and cycle automation (PLN-129)
+# Bulk update and bulk create of work items, cycle automation (PLN-129, PLN-131)
 
 For scripts and agents (the Gavel managers, the lead's scripts) and for project admins.
 
@@ -48,6 +48,54 @@ curl -sS -X POST "$PLANE/api/v1/workspaces/$WS/projects/$PROJECT/work-items/bulk
 ```
 
 More than 500 work items: send several calls of at most 500. Each call is its own transaction and its own live event.
+
+## REST v1: bulk create (PLN-131)
+
+`POST /api/v1/workspaces/<slug>/projects/<project_id>/work-items/bulk-create/`
+
+Same authentication and permission as bulk update. Use it, or `pln new --from-file`, for any batch of new work
+items: never loop single creates in a script.
+
+```json
+{
+  "work_items": [
+    {
+      "name": "Grapple cooldown UI",
+      "priority": "high",
+      "labels": ["<label id>"],
+      "external_source": "cr-roadmap",
+      "external_id": "41"
+    },
+    {
+      "name": "Grapple SFX",
+      "state": "<state id>",
+      "assignees": ["<user id>"],
+      "parent": "<work item id>",
+      "external_source": "cr-roadmap",
+      "external_id": "42"
+    }
+  ]
+}
+```
+
+- 1 to 100 items. Each takes the fields of the single create: `name` (required), `description_html`, `state`,
+  `priority`, `labels`, `assignees`, `parent`, `start_date`, `target_date`, `estimate_point`, `type_id`,
+  `external_id` and `external_source` (give both or neither). Ids, not names. Any other key is rejected;
+  `created_by` and `created_at` are not taken, so every item is created by the caller, now.
+- Every item is validated first. If any item is invalid, the answer is 400 `{"errors": [{"index", "errors"}]}`
+  and nothing is created. The same external pair twice in one request is such an error.
+- Items whose `(external_source, external_id)` already exist in the project are not created. They come back as
+  `{"index", "status": "conflict", "error", "id"}` with the existing work item's id. Re-sending a file is safe
+  when every item has an external pair.
+- The others are created in one transaction. Concurrent bulk creates in the same project run one after the
+  other, so they cannot create the same pair twice.
+- Answer: 201 `{"created", "conflicts", "results"}` when every item was created, 200 when at least one was a
+  conflict. `results` is in request order; a created item is `{"index", "status": "created", "id",
+"sequence_id", "key"}` (key like `CR-131`).
+- Activity, notifications and webhooks per work item, as for a single create; one live event for the batch,
+  so open boards refresh once.
+- No cycle field: add the new keys to a cycle with one `cycles/<id>/cycle-issues/` call (it takes a list).
+- More than 100 items: several calls. Each call is its own transaction.
 
 ## Cycle automation rules
 
