@@ -4,8 +4,8 @@
 
 from django.urls import path
 
-# fork (PLN-129): bulk update of work items
-from plane.api.views.work_item_bulk import WorkItemBulkUpdateAPIEndpoint
+# fork (PLN-129, PLN-131): bulk update and bulk create of work items
+from plane.api.views.work_item_bulk import WorkItemBulkCreateAPIEndpoint, WorkItemBulkUpdateAPIEndpoint
 
 from plane.api.views import (
     IssueListCreateAPIEndpoint,
@@ -109,6 +109,12 @@ new_url_patterns = [
         "workspaces/<str:slug>/projects/<uuid:project_id>/work-items/bulk-update/",
         WorkItemBulkUpdateAPIEndpoint.as_view(http_method_names=["post"]),
         name="work-item-bulk-update",
+    ),
+    # fork (PLN-131): bulk create of work items
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/work-items/bulk-create/",
+        WorkItemBulkCreateAPIEndpoint.as_view(http_method_names=["post"]),
+        name="work-item-bulk-create",
     ),
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/work-items/<uuid:pk>/",

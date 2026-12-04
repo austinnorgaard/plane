@@ -66,7 +66,7 @@ One line per touched upstream file: ticket id and the reason.
 - `apps/api/plane/db/models/__init__.py`, `apps/api/plane/db/models/user.py`: PLN-129, export the cycle automation models; `BotTypeEnum.CYCLE_AUTOMATION` (the workspace bot user that is the actor of rule moves).
 - `apps/api/plane/celery.py`, `apps/api/plane/settings/common.py`: PLN-129, the 5 minute beat entry `run_cycle_automation` and its `CELERY_IMPORTS` line.
 - `apps/api/plane/app/views/cycle/base.py` (create, partial_update), `apps/api/plane/api/views/cycle.py` (REST v1 post, patch): PLN-129, `queue_cycle_automation` after a create or a date edit (runs the cycle's rules on commit).
-- `apps/api/plane/app/urls/cycle.py`, `apps/api/plane/app/urls/issue.py`, `apps/api/plane/api/urls/work_item.py`: PLN-129, routes `cycle-automation-rules/`, `cycles/<id>/bulk-move-state/`, `bulk-operation-issues/` and REST v1 `work-items/bulk-update/`.
+- `apps/api/plane/app/urls/cycle.py`, `apps/api/plane/app/urls/issue.py`, `apps/api/plane/api/urls/work_item.py`: PLN-129, routes `cycle-automation-rules/`, `cycles/<id>/bulk-move-state/`, `bulk-operation-issues/` and REST v1 `work-items/bulk-update/`; PLN-131, REST v1 `work-items/bulk-create/`.
 - `apps/web/app/(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/automations/page.tsx`: PLN-129, the "Cycle automation" section under the stock automations.
 - `apps/web/core/components/cycles/quick-actions.tsx`: PLN-129, "Move work items" menu entry and modal; two `return;` in upstream `then()` callbacks for the pre-commit lint (no behaviour change).
 - `apps/web/core/hooks/use-bulk-operation-status.ts`, `apps/web/core/components/issues/bulk-operations/root.tsx`: PLN-129 (fork-only, not for upstream: the bar is a paid-edition feature there), selection on for project, cycle, module and project view lists, and the fork bulk update bar instead of the upgrade banner.
@@ -90,7 +90,7 @@ api:
 - `apps/api/plane/db/models/cycle_automation.py`, `apps/api/plane/db/migrations/0124_cycle_automation.py`: PLN-129, cycle automation rules and runs.
 - `apps/api/plane/utils/work_item_bulk_update.py`: PLN-129, the bulk update service (REST v1, app and rules).
 - `apps/api/plane/utils/cycle_automation.py`, `apps/api/plane/bgtasks/cycle_automation_task.py`: PLN-129, rule firing, baseline, bot user, tasks.
-- `apps/api/plane/app/views/cycle/automation.py`, `apps/api/plane/app/views/issue/bulk_operation.py`, `apps/api/plane/api/views/work_item_bulk.py`: PLN-129 endpoints.
+- `apps/api/plane/app/views/cycle/automation.py`, `apps/api/plane/app/views/issue/bulk_operation.py`, `apps/api/plane/api/views/work_item_bulk.py`: PLN-129 endpoints (PLN-131 adds the REST v1 bulk create to `work_item_bulk.py`).
 
 live:
 
@@ -129,7 +129,7 @@ docs:
 
 - `fork/PAGES.md`, `fork/PATCHES.md`, `fork/README.md`, `fork/SPIKE.md`: fork documentation.
 - `fork/docs/security/pln-66-pages-review.md`: PLN-66 security review.
-- `fork/docs/bulk-update-and-cycle-automation.md`: PLN-129, REST v1 bulk update and cycle automation, for agents and admins.
+- `fork/docs/bulk-update-and-cycle-automation.md`: PLN-129, REST v1 bulk update and cycle automation, for agents and admins; PLN-131, REST v1 bulk create.
 
 ## Drift points (new files that mirror private upstream code)
 
