@@ -200,12 +200,8 @@ class WorkItemBulkCreateAPIEndpoint(BaseAPIView):
             if item_errors:
                 errors.append({"index": index, "errors": item_errors})
                 continue
-            # a repeated assignee would hit the unique constraint, which the serializer swallows, and that breaks
-            # the surrounding transaction: drop repeats first
-            item = {
-                k: list(dict.fromkeys(v)) if k in ("labels", "assignees") and isinstance(v, list) else v
-                for k, v in item.items()
-            }
+            # (IssueSerializer.validate already reduces labels and assignees to sets, so repeats cannot reach the
+            # unique constraint inside this transaction)
             serializer = IssueSerializer(data=item, context=context)
             if not serializer.is_valid():
                 errors.append({"index": index, "errors": serializer.errors})
@@ -247,6 +243,8 @@ class WorkItemBulkCreateAPIEndpoint(BaseAPIView):
                         }
                     )
                     continue
+                # created_by is the caller: DRF copies the API key user onto the Django request, where crum (and so
+                # BaseModel.save) reads it; the "created" activity takes its actor from it
                 issue = serializer.save()
                 created.append((index, item, issue))
                 results.append(
